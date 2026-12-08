@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>新規登録 | サブスク管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">¥</span>
+      <span>サブスク管理</span>
+    </a>
+  </div>
+</header>
+
+<main class="narrow">
+  <nav class="breadcrumb"><a href="index.html">← 一覧に戻る</a></nav>
+
+  <section class="card form-card">
+    <header class="form-head">
+      <h1 id="form-title">サブスクを登録</h1>
+      <p>支払いの1回あたりの金額と、次回の更新日を入力してください。</p>
+    </header>
+
+    <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+
+    <form id="sub-form">
+      <div class="field">
+        <label for="serviceName">サービス名 <span class="req">必須</span></label>
+        <input id="serviceName" name="serviceName" class="input" type="text" maxlength="100"
+               placeholder="例：Netflix" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="amount">金額 <span class="req">必須</span></label>
+          <div class="input-affix">
+            <span>¥</span>
+            <input id="amount" name="amount" class="input" type="number" min="0" max="10000000" step="1"
+                   placeholder="1490" inputmode="numeric" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">支払いサイクル <span class="req">必須</span></span>
+          <div class="segmented" role="radiogroup" aria-label="支払いサイクル">
+            <label>
+              <input type="radio" name="billingCycle" value="MONTHLY" checked>
+              <span>月払い</span>
+            </label>
+            <label>
+              <input type="radio" name="billingCycle" value="YEARLY">
+              <span>年払い</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="nextBillingDate">次回更新日 <span class="req">必須</span></label>
+          <input id="nextBillingDate" name="nextBillingDate" class="input" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="category">カテゴリ</label>
+          <select id="category" name="category" class="input">
+            <option value="">選択しない</option>
+            <option value="動画">動画</option>
+            <option value="音楽">音楽</option>
+            <option value="ソフトウェア">ソフトウェア</option>
+            <option value="ストレージ">ストレージ</option>
+            <option value="ゲーム">ゲーム</option>
+            <option value="ニュース・雑誌">ニュース・雑誌</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="memo">メモ</label>
+        <textarea id="memo" name="memo" class="input" rows="3" maxlength="500"
+                  placeholder="プラン名や契約者など"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a href="index.html" class="btn btn-ghost">キャンセル</a>
+        <button id="submit-btn" type="submit" class="btn btn-primary">登録する</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="js/common.js"></script>
+<script src="js/form.js"></script>
+</body>
+</html>

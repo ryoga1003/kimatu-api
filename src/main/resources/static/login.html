@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ログイン | サブスク管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">¥</span>
+      <h1>ログイン</h1>
+      <p>サブスク管理アプリへようこそ</p>
+    </div>
+
+    <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="username">ユーザー名</label>
+        <input id="username" name="username" class="input" type="text" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">パスワード</label>
+        <input id="password" name="password" class="input" type="password" autocomplete="current-password" required>
+      </div>
+      <button id="submit-btn" type="submit" class="btn btn-primary btn-block">ログイン</button>
+    </form>
+
+    <p class="auth-footer">アカウントをお持ちでない方は <a href="register.html">新規登録</a></p>
+  </div>
+</main>
+
+<script src="js/common.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

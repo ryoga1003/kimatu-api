@@ -9,5 +9,4 @@ public class KimatuApiApplication {
     public static void main(String[] args) {
         SpringApplication.run(KimatuApiApplication.class, args);
     }
-
 }

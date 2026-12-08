@@ -9,5 +9,4 @@ class KimatuApiApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>新規登録 | サブスク管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">¥</span>
+      <h1>新規登録</h1>
+      <p>アカウントを作成して、サブスクを管理しましょう</p>
+    </div>
+
+    <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+
+    <form id="register-form" novalidate>
+      <div class="field">
+        <label for="username">ユーザー名 <span class="req">必須</span></label>
+        <input id="username" name="username" class="input" type="text" autocomplete="username"
+               minlength="3" maxlength="50" required>
+      </div>
+      <div class="field">
+        <label for="password">パスワード <span class="req">必須</span></label>
+        <input id="password" name="password" class="input" type="password" autocomplete="new-password"
+               minlength="8" maxlength="72" required>
+      </div>
+      <p class="hint">ユーザー名は3文字以上、パスワードは8文字以上で入力してください。</p>
+      <div class="field">
+        <label for="password-confirm">パスワード（確認） <span class="req">必須</span></label>
+        <input id="password-confirm" name="password-confirm" class="input" type="password" autocomplete="new-password"
+               minlength="8" maxlength="72" required>
+      </div>
+      <button id="submit-btn" type="submit" class="btn btn-primary btn-block">アカウントを作成</button>
+    </form>
+
+    <p class="auth-footer">すでにアカウントをお持ちの方は <a href="login.html">ログイン</a></p>
+  </div>
+</main>
+
+<script src="js/common.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>

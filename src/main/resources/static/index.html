@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ダッシュボード | サブスク管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">¥</span>
+      <span>サブスク管理</span>
+    </a>
+    <div class="header-actions">
+      <span class="user-chip">👤 <span id="user-name"></span></span>
+      <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">ログアウト</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-head">
+    <div>
+      <h1>マイサブスク</h1>
+      <p>契約中のサービスと支払い状況をまとめて確認できます。</p>
+    </div>
+    <a href="form.html" class="btn btn-primary">＋ 新規登録</a>
+  </section>
+
+  <section class="summary-grid" aria-label="集計">
+    <article class="stat-card stat-primary">
+      <p class="stat-label">月額換算の合計</p>
+      <p class="stat-value" id="stat-monthly">—</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-label">年額換算の合計</p>
+      <p class="stat-value" id="stat-yearly">—</p>
+    </article>
+    <article class="stat-card">
+      <p class="stat-label">契約数</p>
+      <p class="stat-value" id="stat-count">—</p>
+    </article>
+  </section>
+
+  <section class="list-section">
+    <div class="toolbar">
+      <h2>契約一覧</h2>
+      <input type="search" id="search" class="input search-input" placeholder="サービス名・カテゴリで絞り込み">
+    </div>
+    <div id="sub-list" class="sub-grid" aria-live="polite"></div>
+  </section>
+</main>
+
+<dialog id="confirm-dialog" class="dialog">
+  <form method="dialog" class="dialog-body">
+    <h3>削除しますか？</h3>
+    <p class="muted" id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-ghost">キャンセル</button>
+      <button type="submit" value="ok" class="btn btn-danger">削除する</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/common.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>
