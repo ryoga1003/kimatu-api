@@ -11,10 +11,13 @@ public class Subscription {
     private long userId;
     private String serviceName;
     private int amount;
-    private String billingCycle;      // MONTHLY / YEARLY
-    private LocalDate nextBillingDate;
+    private int billingMonths;
+    private LocalDate startDate;
     private String category;
     private String memo;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    // DBには保存しない（基準日と間隔から計算した結果）
+    private LocalDate nextBillingDate;
 }

@@ -70,6 +70,7 @@ h3 { font-size: 1rem; }
 
 .narrow {
   width: min(640px, 100% - 32px);
+  margin-inline: auto;
 }
 
 .muted { color: var(--c-muted); }
@@ -803,3 +804,181 @@ select.input {
     transition-duration: 0.001ms !important;
   }
 }
+/* ----------------------------------------------------------
+   サービス名の候補リスト（ホバーで表示）
+   ---------------------------------------------------------- */
+.field-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-muted);
+}
+
+.input[readonly] {
+  cursor: pointer;
+  background: #f8fafc;
+}
+
+.input:disabled {
+  background: #f1f5f9;
+  color: var(--c-muted);
+  cursor: not-allowed;
+}
+
+.service-picker {
+  position: relative;
+}
+
+.suggest-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 6px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* 入力欄と候補の間の隙間をつないで、マウスが離れないようにする */
+.suggest-panel::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
+.service-picker.is-open .suggest-panel {
+  display: block;
+}
+
+.suggest-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggest-item:hover,
+.suggest-item:focus-visible {
+  background: var(--c-primary-50);
+  color: var(--c-primary);
+  outline: none;
+}
+
+.suggest-item.suggest-other {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-line);
+  border-radius: 0 0 8px 8px;
+  color: var(--c-muted);
+}
+
+.computed-date {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px dashed var(--c-primary);
+  border-radius: var(--radius);
+  background: var(--c-primary-50);
+  color: var(--c-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* ----------------------------------------------------------
+   ジャンルの色分けとサービスのロゴ（上書き用）
+   ---------------------------------------------------------- */
+#sub-form {
+  --genre-color: #4f46e5;
+  --genre-bg: #eef2ff;
+}
+
+#category.has-genre {
+  border-color: var(--genre-color);
+  background: var(--genre-bg);
+  color: var(--genre-color);
+  font-weight: 700;
+}
+
+.service-picker .input:focus {
+  border-color: var(--genre-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--genre-color) 18%, transparent);
+}
+
+.suggest-head {
+  width: fit-content;
+  margin: 2px 4px 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--genre-bg);
+  color: var(--genre-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.suggest-item:hover,
+.suggest-item:focus-visible {
+  background: var(--genre-bg);
+  color: var(--genre-color);
+}
+
+.suggest-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-icon {
+  display: inline-grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.service-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.service-letter {
+  color: var(--genre-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.service-icon-other {
+  border-color: transparent;
+  background: var(--genre-bg);
+  color: var(--genre-color);
+  font-size: 1rem;
+  font-weight: 700;
+}
+

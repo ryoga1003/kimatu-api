@@ -48,12 +48,12 @@
 
   function cardHtml(s) {
     const due = dueInfo(s.nextBillingDate);
-    const isYearly = s.billingCycle === 'YEARLY';
-    const cycleLabel = isYearly ? '年払い' : '月払い';
-    const unit = isYearly ? '年' : '月';
-    const equivalent = isYearly
-      ? `<p class="sub-equivalent">月額換算 ${yen(Math.round(s.amount / 12))}</p>`
-      : '';
+    const n = s.billingMonths;
+    const cycleLabel = n === 1 ? '毎月' : n === 12 ? '年払い' : `${n}か月ごと`;
+    const unit = n === 1 ? '月' : n === 12 ? '年' : `${n}か月`;
+    const equivalent = n > 1
+        ? `<p class="sub-equivalent">月額換算 ${yen(Math.round(s.amount / n))}</p>`
+        : '';
     const category = s.category ? `<span class="tag">${escapeHtml(s.category)}</span>` : '';
     const memo = s.memo ? `<p class="sub-memo">${escapeHtml(s.memo)}</p>` : '';
 

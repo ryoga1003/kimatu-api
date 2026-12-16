@@ -8,8 +8,8 @@ import java.time.LocalDate;
 public class SubscriptionRequest {
     private String serviceName;
     private Integer amount;
-    private String billingCycle;
-    private LocalDate nextBillingDate;
+    private Integer billingMonths;
+    private LocalDate startDate;
     private String category;
     private String memo;
 }

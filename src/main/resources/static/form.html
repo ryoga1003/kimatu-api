@@ -23,21 +23,32 @@
   <section class="card form-card">
     <header class="form-head">
       <h1 id="form-title">サブスクを登録</h1>
-      <p>支払いの1回あたりの金額と、次回の更新日を入力してください。</p>
+      <p>ジャンルとサービス名を選び、支払い間隔と登録日を入力してください。次回更新日は自動で計算されます。</p>
     </header>
 
     <div id="form-error" class="alert alert-error" role="alert" hidden></div>
 
     <form id="sub-form">
       <div class="field">
+        <label for="category">ジャンル <span class="req">必須</span></label>
+        <select id="category" name="category" class="input" required>
+          <option value="">ジャンルを選択してください</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="serviceName">サービス名 <span class="req">必須</span></label>
-        <input id="serviceName" name="serviceName" class="input" type="text" maxlength="100"
-               placeholder="例：Netflix" required>
+        <div class="service-picker is-disabled" id="service-picker">
+          <input id="serviceName" name="serviceName" class="input" type="text" maxlength="100"
+                 placeholder="例：Netflix" autocomplete="off" required disabled>
+          <div class="suggest-panel" id="suggest-panel"></div>
+        </div>
+        <p class="field-note" id="service-hint"></p>
       </div>
 
       <div class="field-row">
         <div class="field">
-          <label for="amount">金額 <span class="req">必須</span></label>
+          <label for="amount">金額（1回の支払額） <span class="req">必須</span></label>
           <div class="input-affix">
             <span>¥</span>
             <input id="amount" name="amount" class="input" type="number" min="0" max="10000000" step="1"
@@ -46,38 +57,32 @@
         </div>
 
         <div class="field">
-          <span class="label">支払いサイクル <span class="req">必須</span></span>
-          <div class="segmented" role="radiogroup" aria-label="支払いサイクル">
-            <label>
-              <input type="radio" name="billingCycle" value="MONTHLY" checked>
-              <span>月払い</span>
-            </label>
-            <label>
-              <input type="radio" name="billingCycle" value="YEARLY">
-              <span>年払い</span>
-            </label>
-          </div>
+          <label for="billingMonths">支払い間隔 <span class="req">必須</span></label>
+          <select id="billingMonths" class="input">
+            <option value="1">1か月ごと（毎月）</option>
+            <option value="3">3か月ごと</option>
+            <option value="6">6か月ごと</option>
+            <option value="12">12か月ごと（年払い）</option>
+            <option value="custom">カスタム（自分で入力）</option>
+          </select>
         </div>
+      </div>
+
+      <div class="field" id="custom-field" hidden>
+        <label for="customMonths">何か月ごとか <span class="req">必須</span></label>
+        <input id="customMonths" class="input" type="number" min="1" max="60" step="1" placeholder="例：2">
+        <p class="field-note">1〜60の整数を入力してください</p>
       </div>
 
       <div class="field-row">
         <div class="field">
-          <label for="nextBillingDate">次回更新日 <span class="req">必須</span></label>
-          <input id="nextBillingDate" name="nextBillingDate" class="input" type="date" required>
+          <label for="startDate">基準日（登録日） <span class="req">必須</span></label>
+          <input id="startDate" name="startDate" class="input" type="date" required>
         </div>
 
         <div class="field">
-          <label for="category">カテゴリ</label>
-          <select id="category" name="category" class="input">
-            <option value="">選択しない</option>
-            <option value="動画">動画</option>
-            <option value="音楽">音楽</option>
-            <option value="ソフトウェア">ソフトウェア</option>
-            <option value="ストレージ">ストレージ</option>
-            <option value="ゲーム">ゲーム</option>
-            <option value="ニュース・雑誌">ニュース・雑誌</option>
-            <option value="その他">その他</option>
-          </select>
+          <span class="label">次回更新日（自動計算）</span>
+          <div class="computed-date" id="next-preview">—</div>
         </div>
       </div>
 

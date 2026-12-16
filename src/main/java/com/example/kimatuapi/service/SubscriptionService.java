@@ -8,14 +8,16 @@ import com.example.kimatuapi.exception.SubscriptionNotFoundException;
 import com.example.kimatuapi.repository.SubscriptionRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class SubscriptionService {
 
-    private static final Set<String> BILLING_CYCLES = Set.of("MONTHLY", "YEARLY");
     private static final int MAX_AMOUNT = 10_000_000;
+    private static final int MAX_MONTHS = 60;
 
     private final SubscriptionRepository subscriptionRepository;
 
@@ -23,8 +25,16 @@ public class SubscriptionService {
         this.subscriptionRepository = subscriptionRepository;
     }
 
+    // 次回更新日が近い順に並べて返す
     public List<Subscription> findAll(long userId) {
-        return subscriptionRepository.findAllByUserId(userId);
+        LocalDate today = LocalDate.now();
+        List<Subscription> list = new ArrayList<>(subscriptionRepository.findAllByUserId(userId));
+        for (Subscription s : list) {
+            s.setNextBillingDate(calculateNext(s, today));
+        }
+        list.sort(Comparator.comparing(Subscription::getNextBillingDate)
+                .thenComparingLong(Subscription::getId));
+        return list;
     }
 
     public Subscription findById(long userId, long id) {
@@ -32,6 +42,7 @@ public class SubscriptionService {
         if (subscription == null) {
             throw new SubscriptionNotFoundException(id);
         }
+        subscription.setNextBillingDate(calculateNext(subscription, LocalDate.now()));
         return subscription;
     }
 
@@ -60,38 +71,35 @@ public class SubscriptionService {
         }
     }
 
-    // 月額換算・年額換算の集計
+    // 月額換算・年額換算の集計（支払い間隔で割って月額に揃える）
     public SubscriptionSummary summary(long userId) {
-        long monthlySum = 0;
-        long yearlySum = 0;
-        List<Subscription> subscriptions = findAll(userId);
+        List<Subscription> list = findAll(userId);
 
-        for (Subscription s : subscriptions) {
-            if ("MONTHLY".equals(s.getBillingCycle())) {
-                monthlySum += s.getAmount();
-            } else {
-                yearlySum += s.getAmount();
-            }
+        double monthlyTotal = 0;
+        for (Subscription s : list) {
+            monthlyTotal += (double) s.getAmount() / s.getBillingMonths();
         }
 
-        long monthlyTotal = monthlySum + Math.round(yearlySum / 12.0);
-        long yearlyTotal = monthlySum * 12 + yearlySum;
-        return new SubscriptionSummary(subscriptions.size(), monthlyTotal, yearlyTotal);
+        return new SubscriptionSummary(list.size(), Math.round(monthlyTotal), Math.round(monthlyTotal * 12));
+    }
+
+    private LocalDate calculateNext(Subscription s, LocalDate today) {
+        return BillingDateCalculator.nextBillingDate(s.getStartDate(), s.getBillingMonths(), today);
     }
 
     private Subscription toEntity(SubscriptionRequest request) {
         Subscription subscription = new Subscription();
         subscription.setServiceName(request.getServiceName().trim());
         subscription.setAmount(request.getAmount());
-        subscription.setBillingCycle(request.getBillingCycle());
-        subscription.setNextBillingDate(request.getNextBillingDate());
+        subscription.setBillingMonths(request.getBillingMonths());
+        subscription.setStartDate(request.getStartDate());
         subscription.setCategory(blankToNull(request.getCategory()));
         subscription.setMemo(blankToNull(request.getMemo()));
         return subscription;
     }
 
     private void validate(SubscriptionRequest request) {
-        if (request.getServiceName() == null || request.getServiceName().isBlank()) {
+        if (isBlank(request.getServiceName())) {
             throw new InvalidRequestException("サービス名を入力してください");
         }
         if (request.getServiceName().trim().length() > 100) {
@@ -100,11 +108,12 @@ public class SubscriptionService {
         if (request.getAmount() == null || request.getAmount() < 0 || request.getAmount() > MAX_AMOUNT) {
             throw new InvalidRequestException("金額は0〜10,000,000円の範囲で入力してください");
         }
-        if (request.getBillingCycle() == null || !BILLING_CYCLES.contains(request.getBillingCycle())) {
-            throw new InvalidRequestException("支払いサイクルが不正です");
+        if (request.getBillingMonths() == null
+                || request.getBillingMonths() < 1 || request.getBillingMonths() > MAX_MONTHS) {
+            throw new InvalidRequestException("支払い間隔は1〜60か月で入力してください");
         }
-        if (request.getNextBillingDate() == null) {
-            throw new InvalidRequestException("次回更新日を入力してください");
+        if (request.getStartDate() == null) {
+            throw new InvalidRequestException("基準日（登録日）を入力してください");
         }
         if (request.getCategory() != null && request.getCategory().length() > 50) {
             throw new InvalidRequestException("カテゴリは50文字以内で入力してください");
@@ -114,7 +123,11 @@ public class SubscriptionService {
         }
     }
 
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
     private String blankToNull(String value) {
-        return (value == null || value.isBlank()) ? null : value.trim();
+        return isBlank(value) ? null : value.trim();
     }
 }
