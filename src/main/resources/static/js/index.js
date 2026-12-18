@@ -40,15 +40,30 @@
     return { level: 'normal', text: `あと ${days} 日` };
   }
 
+  // 年額換算の合計と契約数
   function renderSummary(summary) {
-    document.getElementById('stat-monthly').textContent = yen(summary.monthlyTotal);
     document.getElementById('stat-yearly').textContent = yen(summary.yearlyTotal);
     document.getElementById('stat-count').textContent = `${summary.count} 件`;
   }
 
+  // ---------- サービスのロゴ ----------
+  function serviceIconHtml(name) {
+    const domain = findServiceDomain(name);
+    const letter = escapeHtml(name.charAt(0));
+    if (!domain) {
+      return `<span class="service-icon"><span class="service-letter">${letter}</span></span>`;
+    }
+    return `<span class="service-icon">` +
+        `<img src="${logoUrl(domain)}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` +
+        `<span class="service-letter" hidden>${letter}</span>` +
+        `</span>`;
+  }
+
+  // ---------- 契約カード ----------
   function cardHtml(s) {
     const due = dueInfo(s.nextBillingDate);
     const n = s.billingMonths;
+    const genre = GENRES[s.category] || GENRES['その他'];
     const cycleLabel = n === 1 ? '毎月' : n === 12 ? '年払い' : `${n}か月ごと`;
     const unit = n === 1 ? '月' : n === 12 ? '年' : `${n}か月`;
     const equivalent = n > 1
@@ -58,10 +73,13 @@
     const memo = s.memo ? `<p class="sub-memo">${escapeHtml(s.memo)}</p>` : '';
 
     return `
-      <article class="sub-card">
+      <article class="sub-card" style="--genre-color:${genre.color};--genre-bg:${genre.bg}">
         <header class="sub-card-head">
-          <div>
-            <h3 class="sub-name">${escapeHtml(s.serviceName)}</h3>
+          <div class="sub-title">
+            <div class="sub-name-row">
+              ${serviceIconHtml(s.serviceName)}
+              <h3 class="sub-name">${escapeHtml(s.serviceName)}</h3>
+            </div>
             ${category}
           </div>
           <span class="cycle-badge">${cycleLabel}</span>
@@ -80,10 +98,74 @@
       </article>`;
   }
 
+  // ---------- 月額の内訳（ドーナツ型） ----------
+  const DONUT = { cx: 100, cy: 100, r: 78, stroke: 30 };
+  const UNKNOWN_GENRE = 'その他';
+
+  // 1か月あたりの金額（金額 ÷ 支払い間隔の月数）
+  function monthlyAmount(s) {
+    return s.amount / s.billingMonths;
+  }
+
+  function renderDonut() {
+    const svg = document.getElementById('donut');
+    const legend = document.getElementById('legend');
+    const totalEl = document.getElementById('donut-total');
+
+    // ジャンルごとに月額を集計
+    const byGenre = {};
+    subscriptions.forEach((s) => {
+      const key = GENRES[s.category] ? s.category : UNKNOWN_GENRE;
+      byGenre[key] = (byGenre[key] || 0) + monthlyAmount(s);
+    });
+
+    const entries = Object.entries(byGenre).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((sum, [, value]) => sum + value, 0);
+    totalEl.textContent = yen(Math.round(total));
+
+    // 契約がない場合は、灰色の空の円と案内を表示
+    if (total === 0) {
+      svg.innerHTML = `<circle cx="${DONUT.cx}" cy="${DONUT.cy}" r="${DONUT.r}" fill="none"
+          stroke="#e2e8f0" stroke-width="${DONUT.stroke}"></circle>`;
+      legend.innerHTML = '<li class="legend-empty">契約がまだありません</li>';
+      return;
+    }
+
+    // 円グラフ：ジャンルごとに割合の長さの弧を描く
+    const circumference = 2 * Math.PI * DONUT.r;
+    let offset = 0;
+    svg.innerHTML = entries.map(([genre, value]) => {
+      const ratio = value / total;
+      const length = circumference * ratio;
+      const arc = `<circle cx="${DONUT.cx}" cy="${DONUT.cy}" r="${DONUT.r}" fill="none"
+          stroke="${GENRES[genre].color}" stroke-width="${DONUT.stroke}"
+          stroke-dasharray="${length} ${circumference - length}"
+          stroke-dashoffset="${-offset}"
+          transform="rotate(-90 ${DONUT.cx} ${DONUT.cy})"><title>${escapeHtml(genre)}：${Math.round(ratio * 100)}%</title></circle>`;
+      offset += length;
+      return arc;
+    }).join('');
+
+    // 凡例：色・ジャンル名・割合・バー（右側に縦に並べる）
+    legend.innerHTML = entries.map(([genre, value]) => {
+      const color = GENRES[genre].color;
+      const percent = Math.round((value / total) * 100);
+      return `<li class="legend-item">` +
+          `<div class="legend-top">` +
+          `<span class="legend-dot" style="background:${color}"></span>` +
+          `<span class="legend-name">${escapeHtml(genre)}</span>` +
+          `<span class="legend-percent" style="color:${color}">${percent}%</span>` +
+          `</div>` +
+          `<div class="legend-bar"><span style="width:${percent}%;background:${color}"></span></div>` +
+          `</li>`;
+    }).join('');
+  }
+
+  // ---------- 一覧 ----------
   function renderList() {
     const q = searchEl.value.trim().toLowerCase();
     const filtered = subscriptions.filter((s) =>
-      !q || s.serviceName.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
+        !q || s.serviceName.toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q)
     );
 
     if (subscriptions.length === 0) {
@@ -113,6 +195,7 @@
       ]);
       subscriptions = subs;
       renderSummary(summary);
+      renderDonut();
       renderList();
     } catch (err) {
       if (err.status !== 401) {

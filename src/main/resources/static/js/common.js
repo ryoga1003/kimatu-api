@@ -129,3 +129,83 @@ function showToast(message, type = 'success') {
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => el.classList.remove('show'), 2800);
 }
+
+const GENRES = {
+  動画: { color: '#e11d48', bg: '#fff1f2' },
+  音楽: { color: '#16a34a', bg: '#f0fdf4' },
+  ソフトウェア: { color: '#2563eb', bg: '#eff6ff' },
+  AI: { color: '#9333ea', bg: '#faf5ff' },
+  ストレージ: { color: '#0891b2', bg: '#ecfeff' },
+  ゲーム: { color: '#ea580c', bg: '#fff7ed' },
+  'ニュース・雑誌': { color: '#ca8a04', bg: '#fefce8' },
+  その他: { color: '#64748b', bg: '#f1f5f9' },
+};
+
+const CATALOG = {
+  動画: [
+    { name: 'Netflix', domain: 'netflix.com' },
+    { name: 'Amazon Prime Video', domain: 'amazon.co.jp' },
+    { name: 'Disney+', domain: 'disneyplus.com' },
+    { name: 'U-NEXT', domain: 'u-next.jp' },
+    { name: 'YouTube Premium', domain: 'youtube.com' },
+    { name: 'Hulu', domain: 'hulu.jp' },
+    { name: 'ABEMAプレミアム', domain: 'abema.tv' },
+    { name: 'dアニメストア', domain: 'animestore.docomo.ne.jp' },
+    { name: 'DAZN', domain: 'dazn.com' },
+    { name: 'Apple TV+', domain: 'apple.com' },
+  ],
+  音楽: [
+    { name: 'Spotify Premium', domain: 'spotify.com' },
+    { name: 'Apple Music', domain: 'apple.com' },
+    { name: 'YouTube Music Premium', domain: 'youtube.com' },
+    { name: 'Amazon Music Unlimited', domain: 'amazon.co.jp' },
+    { name: 'LINE MUSIC', domain: 'line.me' },
+    { name: 'AWA', domain: 'awa.fm' },
+  ],
+  ソフトウェア: [
+    { name: 'Microsoft 365', domain: 'microsoft.com' },
+    { name: 'Adobe Creative Cloud', domain: 'adobe.com' },
+    { name: 'Canva Pro', domain: 'canva.com' },
+    { name: 'Notion', domain: 'notion.so' },
+  ],
+  AI: [
+    { name: 'ChatGPT Plus', domain: 'openai.com' },
+    { name: 'Claude Pro', domain: 'anthropic.com' },
+    { name: 'Gemini Advanced', domain: 'google.com' },
+    { name: 'Microsoft Copilot Pro', domain: 'microsoft.com' },
+    { name: 'Perplexity Pro', domain: 'perplexity.ai' },
+  ],
+  ストレージ: [
+    { name: 'iCloud+', domain: 'icloud.com' },
+    { name: 'Google One', domain: 'google.com' },
+    { name: 'Dropbox', domain: 'dropbox.com' },
+    { name: 'Microsoft OneDrive', domain: 'microsoft.com' },
+  ],
+  ゲーム: [
+    { name: 'Nintendo Switch Online', domain: 'nintendo.com' },
+    { name: 'PlayStation Plus', domain: 'playstation.com' },
+    { name: 'Xbox Game Pass', domain: 'xbox.com' },
+    { name: 'Apple Arcade', domain: 'apple.com' },
+  ],
+  'ニュース・雑誌': [
+    { name: '日経電子版', domain: 'nikkei.com' },
+    { name: '朝日新聞デジタル', domain: 'asahi.com' },
+    { name: '読売新聞オンライン', domain: 'yomiuri.co.jp' },
+    { name: '毎日新聞デジタル', domain: 'mainichi.jp' },
+    { name: 'dマガジン', domain: 'd-magazine.com' },
+  ],
+  その他: [],
+};
+
+// サービス名から、候補に登録されたロゴ用ドメインを探す（見つからなければ null）
+function findServiceDomain(name) {
+  for (const list of Object.values(CATALOG)) {
+    const hit = list.find((service) => service.name === name);
+    if (hit) return hit.domain;
+  }
+  return null;
+}
+
+function logoUrl(domain) {
+  return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+}

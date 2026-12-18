@@ -30,11 +30,26 @@
     <a href="form.html" class="btn btn-primary">＋ 新規登録</a>
   </section>
 
-  <section class="summary-grid" aria-label="集計">
-    <article class="stat-card stat-primary">
-      <p class="stat-label">月額換算の合計</p>
-      <p class="stat-value" id="stat-monthly">—</p>
-    </article>
+  <section class="chart-section card" aria-label="月額の内訳">
+    <div class="chart-head">
+      <h2>月額の内訳</h2>
+      <p class="muted small">1か月あたりの支払い額の割合（ジャンル別）</p>
+    </div>
+
+    <div class="chart-body">
+      <div class="donut-wrap">
+        <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="月額の内訳グラフ"></svg>
+        <div class="donut-center">
+          <span class="donut-label">月額合計</span>
+          <span class="donut-total" id="donut-total">—</span>
+        </div>
+      </div>
+
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </section>
+
+  <section class="stat-pair" aria-label="集計">
     <article class="stat-card">
       <p class="stat-label">年額換算の合計</p>
       <p class="stat-value" id="stat-yearly">—</p>
